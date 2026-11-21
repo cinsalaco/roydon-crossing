@@ -82,9 +82,9 @@ Open http://localhost:5002. Run the parser test with `python tests_parser.py`.
 
 The assumptions live at the top of `static/crossing.js` (`CFG`). The crossing
 is on the Harlow side of the platforms, so the model first estimates when each
-train is actually on the road (passing towards Harlow: pass time + 30 s;
+train is actually on the road (passing towards Harlow: pass time + 33 s;
 passing towards London: pass time - 5 s; stopping towards Harlow:
-departure + 40 s; stopping towards London: departure + 25 s — the platforms
+departure + 45 s; stopping towards London: departure + 20 s — the platforms
 are staggered either side of the crossing, so stoppers in both directions
 stop first and then cross). Barriers go down
 120 s before a stopping train arrives or a passing train passes, and lift 15 s

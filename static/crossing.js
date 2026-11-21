@@ -26,10 +26,10 @@ window.Crossing = (function () {
     leadSec: 120,        // barrier down this long before the RTT arrival/pass time (logged 92-128s)
     minLeadSec: 45,      // after a brief lift the barrier can come down again as late as this before the next train (logged 9 Nov: ~45-60s)
     trailSec: 15,        // ...and fully up this long after the train clears the road (logged 11-30s, Carmelo: 12-15s)
-    roadAfterPassSec: 30,   // Harlow-bound passers: taps +22..+36s after RTT time; barrier up +39..+49s (median +42)
+    roadAfterPassSec: 33,   // Harlow-bound passers: taps +22..+36s after RTT time; barrier up +39..+49s (median +42)
     roadBeforePassSec: 5,   // London-bound passers: taps -12..-20s; barrier up +0..+17s (median +5)
-    roadAfterDepSec: 40,    // Harlow-bound stoppers: barrier up at departure +55/+57s
-    roadAfterDepLonSec: 25, // London-bound stoppers: taps at departure +14/+27s (2S15, 2S43)
+    roadAfterDepSec: 45,    // Harlow-bound stoppers: barrier up at departure +55/+57s
+    roadAfterDepLonSec: 20, // London-bound stoppers: taps at departure +14/+27s (2S15, 2S43)
     mergeGapSec: 90,     // if it would be up for less than this, it stays down (one closure)
     liftNoteMinSec: 15,  // inside a merged closure, note a possible lift if the gap is at least this (observed ~30s lifts at predicted gaps of 20-50s)
     closingSec: 60,      // "Closing" state once a closure is this close
@@ -40,8 +40,13 @@ window.Crossing = (function () {
 
   const LONDON_NAMES = ['London Liverpool Street', 'Liverpool Street'];
   // Destinations on the London side of Roydon: a train heading to any of these is London-bound.
-  const LONDON_SIDE_NAMES = [...LONDON_NAMES, 'Stratford', 'Tottenham Hale', 'Cheshunt', 'Broxbourne', 'Hertford East'];
-  const LONDON_SIDE_CODES = ['LIVST', 'SRA', 'TOM', 'CHN', 'BXB', 'HFE'];
+  // Matched on the start of the name ('Stratford (London)') and on either code form (TIPLOC or CRS).
+  const LONDON_SIDE_NAMES = ['london liverpool street', 'liverpool street', 'stratford', 'tottenham hale', 'cheshunt', 'broxbourne', 'hertford east'];
+  const LONDON_SIDE_CODES = ['LIVST', 'LST', 'STFD', 'SRA', 'TOTNHAM', 'TOM', 'CHESHNT', 'CHN', 'BROXBRN', 'BXB', 'HERTFDE', 'HFE'];
+  const isLondonSide = (name, code) => {
+    const n = (name || '').toLowerCase();
+    return LONDON_SIDE_NAMES.some(x => n.startsWith(x)) || LONDON_SIDE_CODES.includes((code || '').toUpperCase());
+  };
 
   function parseIso(s) {
     if (!s) return null;
@@ -66,7 +71,7 @@ window.Crossing = (function () {
     if (!at) return null;
     const diffMin = (liveAt && schedAt) ? Math.round((liveAt - schedAt) / 60000) : 0;
     const stops = t.type === 'stopping';
-    const toLondon = LONDON_SIDE_NAMES.includes(t.destination_name || '') || LONDON_SIDE_CODES.includes(t.destination || '');
+    const toLondon = isLondonSide(t.destination_name, t.destination);
     // Arrival at the platform (stopping trains only); fall back to the departure time.
     const arrAt = (stops && parseIso(t.arrival_iso)) || at;
     // When the train is actually on the road, and when the barriers start to come down.
